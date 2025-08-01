@@ -1,0 +1,49 @@
+!pip install pandas scikit-learn matplotlib seaborn
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+import matplotlib.pyplot as plt
+import seaborn as sns
+data = {
+    'SquareFootage': [1200, 1500, 1700, 2000, 2200, 2500, 2800, 3000, 3200, 3500,
+                      1300, 1600, 1900, 2100, 2300, 2600, 2900, 3100, 3300, 3600],
+    'Bedrooms':        [2, 3, 3, 4, 4, 4, 5, 5, 5, 5,
+                        2, 3, 3, 4, 4, 4, 5, 5, 5, 5],
+    'Bathrooms':       [1, 2, 2, 2, 3, 3, 3, 4, 4, 4,
+                        1, 2, 2, 2, 3, 3, 3, 4, 4, 4],
+    'Price': [220000, 260000, 280000, 330000, 360000, 390000, 430000, 470000, 500000, 540000,
+              230000, 270000, 310000, 350000, 370000, 400000, 440000, 480000, 510000, 550000]
+}
+
+df = pd.DataFrame(data)
+
+print(df.head())
+X = df[['SquareFootage', 'Bedrooms', 'Bathrooms']]
+y = df['Price']
+
+# Split into training and testing
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Create and train the model
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# Predict
+y_pred = model.predict(X_test)
+
+# Print results
+print("Coefficients:", model.coef_)
+print("Intercept:", model.intercept_)
+print("R² Score:", r2_score(y_test, y_pred))
+print("Mean Squared Error:", mean_squared_error(y_test, y_pred))
+
+# Visualize Prediction vs Actual
+plt.figure(figsize=(8, 6))
+sns.scatterplot(x=y_test, y=y_pred)
+plt.plot([min(y_test), max(y_test)], [min(y_test), max(y_test)], color='red')  # ideal line
+plt.xlabel("Actual Price")
+plt.ylabel("Predicted Price")
+plt.title("Actual vs Predicted House Prices")
+plt.grid(True)
+plt.show()
